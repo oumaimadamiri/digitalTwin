@@ -45,8 +45,8 @@ A steam turbine-alternator unit supplies power to downstream processes. Its perf
 | Module | What it does |
 |:--|:--|
 | **Dashboard** | Live animated synoptic of the steam path, turbine (HP / LP stages), gearbox, alternator and grid, with system-state KPIs |
-| **Simulation** | Sandbox mode to drive valves, excitation and lubrication, and to trigger perturbation scenarios (step and ramp) without touching the live view |
-| **Control** | AUTO / MANUAL operation, step-by-step start-up sequence, PID regulators, AVR (voltage / cos φ), interlocks and 20+ automatic protections, emergency stop |
+| **Simulation** | Sandbox mode to drive valves, excitation and lubrication, and to trigger 10 failure scenarios (step and ramp) without touching the live view |
+| **Control** | AUTO / MANUAL operation, step-by-step start-up sequence, PID regulators, AVR (voltage / cos φ), interlocks and 21 automatic protections, emergency stop |
 | **Analysis** | Period KPIs, time-series trends, descriptive statistics, detailed data log, CSV export |
 | **AI module** | Autoencoder anomaly score, LSTM short-horizon forecast, remaining-useful-life (RUL) estimate |
 | **Journal** | Time-stamped operator and automation audit trail (ISA-95 traceability), CSV export |
@@ -60,7 +60,7 @@ A steam turbine-alternator unit supplies power to downstream processes. Its perf
 flowchart LR
     A[Operating data<br/><i>simulated stream</i>] --> B[FastAPI backend]
     B --> C[Physics model<br/>IAPWS-IF97]
-    B --> D[AI modules<br/>Autoencoder · LSTM · RUL]
+    B --> D[AI modules<br/>Autoencoder · LSTM · XGBoost RUL]
     C --> E[(Redis cache)]
     D --> E
     B --> F[(SQLite history)]
@@ -71,7 +71,7 @@ flowchart LR
 |:--|:--|
 | **FastAPI + WebSocket** | Ingests data and pushes live updates to the UI |
 | **Physics model** | Thermodynamic model based on the IAPWS-IF97 steam tables, with hybrid calibration (Ridge regression, public UCI CCPP dataset) |
-| **AI modules** | Autoencoder for anomaly detection · LSTM for short-horizon forecasting · RUL model for degradation <!-- TODO: confirm which model (XGBoost?) computes the RUL --> |
+| **AI modules** | Autoencoder for anomaly detection · LSTM for short-horizon forecasting · XGBoost model for remaining useful life (RUL) — trained on simulated data |
 | **Redis / SQLite** | Low-latency cache for live values / persistent history |
 | **Dash** | Real-time UI and process synoptic (ISA-101 display guidelines) |
 | **Docker Compose** | Whole stack starts with a single command |
@@ -116,9 +116,9 @@ flowchart LR
 
 - Built the **FastAPI backend** with **WebSocket** streaming and **Redis** caching for real-time updates
 - Implemented and **debugged the physics model**: traced a false `DEGRADED` alarm to a mismatch between thermodynamic and isentropic efficiency, and recalibrated the high-pressure stage parameters
-- Integrated the **AI modules** (autoencoder, LSTM, RUL model) into the processing pipeline
+- Integrated the **AI modules** (autoencoder, LSTM, XGBoost RUL model), trained on simulated data, into the processing pipeline
 - Designed the **SVG process synoptic** following ISA-101 guidelines (fixed viewBox alignment and CSS-animation / SVG-transform conflicts)
-- Built the **control layer**: start-up sequence, regulators, protections and perturbation scenarios
+- Built the **control layer**: start-up sequence, PID and AVR regulators, 21 automatic protections and 10 failure scenarios
 - Packaged the full stack with **Docker Compose** for one-command launch
 - Wrote the technical documentation and presented the results to the supervising team
 
@@ -145,7 +145,7 @@ This is a **prototype** developed during a fixed-length internship.
 
 ## 🧰 Tech stack
 
-`Python` · `FastAPI` · `WebSocket` · `Redis` · `SQLite` · `Dash / Plotly` · `scikit-learn` · `XGBoost` · `TensorFlow/Keras` <!-- TODO: keep only the libraries you actually used --> · `Docker Compose` · `IAPWS-IF97`
+`Python` · `FastAPI` · `WebSocket` · `Redis` · `SQLite` · `Dash / Plotly` · `scikit-learn` · `TensorFlow` · `XGBoost` · `Docker Compose` · `IAPWS-IF97`
 
 ---
 
